@@ -33,7 +33,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joxoleon/joxoleon/output/activity-dark.svg" />
-  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/activity-light.svg" width="100%" alt="Contributions this year: totals, active days, busiest day, best month, longest streak and a monthly chart" />
+  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/activity-light.svg" width="100%" alt="Contributions this year: total, active days, busiest day, best month and longest streak" />
 </picture>
 
 

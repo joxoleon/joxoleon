@@ -1,7 +1,7 @@
 """Render the profile's activity images from this year's GitHub contribution calendar.
 
 Writes, to OUT_DIR, in light and dark versions:
-  activity-*.svg  a static "<year> in numbers" card: totals, streaks and a monthly chart
+  activity-*.svg  a static "<year> in numbers" card: totals, active days, busiest day, best month, streaks
   skyline-*.svg   every day of the year as a 3D bar; the bars rise in date order, hold, fade and repeat
 Counts include private contributions when the profile shows them. Run by
 .github/workflows/profile-assets.yml every day.
@@ -84,14 +84,12 @@ THEMES = {
     "light": dict(title="#1F2328", fg="#1F2328", muted="#656D76", accent="#0969DA", rule="#D0D7DE", empty="#EAEEF2",
                   future="#F6F8FA", lighten=0.30, shade=0.28),
 }
-W, H = 880, 340
+W, H = 880, 146
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 
 def render(t):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}">',
-         '<defs><linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">'
-         '<stop offset="0" stop-color="#1F6FEB"/><stop offset="1" stop-color="#7F52FF"/></linearGradient></defs>',
          f'<text x="{W/2}" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="{t["title"]}">{year} in numbers</text>']
     col = W / len(stats)
     for i, (big, label, sub) in enumerate(stats):
@@ -99,22 +97,6 @@ def render(t):
         o.append(f'<text x="{x}" y="84" text-anchor="middle" font-size="30" font-weight="700" fill="{t["accent"]}">{big}</text>')
         o.append(f'<text x="{x}" y="108" text-anchor="middle" font-size="13" font-weight="600" fill="{t["fg"]}">{label}</text>')
         o.append(f'<text x="{x}" y="126" text-anchor="middle" font-size="11" fill="{t["muted"]}">{sub}</text>')
-    o.append(f'<line x1="40" y1="148" x2="{W-40}" y2="148" stroke="{t["rule"]}" stroke-width="1"/>')
-    o.append(f'<text x="40" y="172" font-size="11" fill="{t["muted"]}">Contributions per month</text>')
-    top, base = 196, 304
-    slot = (W - 80) / 12
-    peak = max(months) or 1
-    current_month = today.month
-    for i in range(12):
-        cx = 40 + slot * i + slot / 2
-        bw = slot * 0.56
-        if i + 1 <= current_month:
-            h = max(2, (base - top) * months[i] / peak)
-            o.append(f'<rect x="{cx-bw/2:.1f}" y="{base-h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="4" fill="url(#bar)"/>')
-            o.append(f'<text x="{cx:.1f}" y="{base-h-6:.1f}" text-anchor="middle" font-size="11" fill="{t["fg"]}">{fmt(months[i])}</text>')
-        else:
-            o.append(f'<rect x="{cx-bw/2:.1f}" y="{base-2}" width="{bw:.1f}" height="2" rx="1" fill="{t["empty"]}"/>')
-        o.append(f'<text x="{cx:.1f}" y="{base+18}" text-anchor="middle" font-size="11" fill="{t["muted"]}">{calendar.month_abbr[i+1]}</text>')
     o.append("</svg>")
     return "\n".join(o)
 
