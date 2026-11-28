@@ -1,8 +1,10 @@
-"""Render the profile's activity images from this year's GitHub contribution calendar.
+"""Render the profile's activity images from the GitHub contribution calendar.
 
 Writes, to OUT_DIR, in light and dark versions:
-  activity-*.svg  a static "<year> in numbers" card: totals, active days, busiest day, best month, streaks
-  skyline-*.svg   every day of the year as a 3D bar; the bars rise in date order, hold, fade and repeat
+  activity-*.svg  a static "<year> in numbers" card for this calendar year: totals, active days,
+                  busiest day, best month, streaks
+  skyline-*.svg   every day of the past 12 months, up to today, as a 3D bar; the bars rise in date
+                  order, hold, fade and repeat
 Counts include private contributions when the profile shows them. Run by
 .github/workflows/profile-assets.yml every day.
 
@@ -20,10 +22,11 @@ TOKEN = os.environ["GH_TOKEN"]
 
 today = dt.datetime.now(dt.timezone.utc).date()
 year = today.year
+start = today - dt.timedelta(days=364)  # the skyline's window: 365 days ending today
 query = """query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) { contributionsCollection(from: $from, to: $to) {
     contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }"""
-variables = {"login": USER, "from": f"{year}-01-01T00:00:00Z", "to": f"{today.isoformat()}T23:59:59Z"}
+variables = {"login": USER, "from": f"{start.isoformat()}T00:00:00Z", "to": f"{today.isoformat()}T23:59:59Z"}
 req = urllib.request.Request(
     "https://api.github.com/graphql",
     data=json.dumps({"query": query, "variables": variables}).encode(),
@@ -31,12 +34,13 @@ req = urllib.request.Request(
 )
 data = json.load(urllib.request.urlopen(req, timeout=30))
 weeks = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
-days = sorted(
+all_days = sorted(
     (d["date"], d["contributionCount"])
     for w in weeks
     for d in w["contributionDays"]
-    if f"{year}-01-01" <= d["date"] <= today.isoformat()
+    if start.isoformat() <= d["date"] <= today.isoformat()
 )
+days = [x for x in all_days if x[0] >= f"{year}-01-01"]  # the card counts this calendar year only
 if not days:
     raise SystemExit("no contribution data returned")
 
@@ -80,9 +84,9 @@ stats = [
 
 THEMES = {
     "dark": dict(title="#E6EDF3", fg="#C9D1D9", muted="#8B949E", accent="#58A6FF", rule="#30363D", empty="#21262D",
-                 future="#161B22", lighten=0.22, shade=0.38),
+                 lighten=0.22, shade=0.38),
     "light": dict(title="#1F2328", fg="#1F2328", muted="#656D76", accent="#0969DA", rule="#D0D7DE", empty="#EAEEF2",
-                  future="#F6F8FA", lighten=0.30, shade=0.28),
+                  lighten=0.30, shade=0.28),
 }
 W, H = 880, 146
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
@@ -103,22 +107,20 @@ def render(t):
 
 
 
-# Skyline: the year's calendar (weeks along one axis, weekdays along the other) drawn as 3D bars on an
+# Skyline: the past 12 months of the calendar (weeks along one axis, weekdays along the other) drawn as 3D bars on an
 # oblique floor. Bar height grows with the square root of the day's count. The bars rise in date order
 # over BUILD seconds, hold, fade and rebuild every CYCLE seconds; reduced-motion viewers get the still.
 BUILD, CYCLE = 4.0, 18.0
 U, V, GAP, HMAX = (14.0, -3.0), (7.0, 5.0), 0.80, 112.0  # week step, weekday step, tile share, tallest bar
 C0, C1 = (0x1F, 0x6F, 0xEB), (0x7F, 0x52, 0xFF)  # the banner's blue and violet
-jan1 = dt.date(year, 1, 1)
-first_row = (jan1.weekday() + 1) % 7  # GitHub rows start on Sunday
-elapsed = (today - jan1).days + 1
-counts = dict(days)
+first_row = (start.weekday() + 1) % 7  # GitHub rows start on Sunday
+counts = dict(all_days)
 cells = []
-for k in range(366 if calendar.isleap(year) else 365):
-    d = jan1 + dt.timedelta(k)
-    cells.append(dict(k=k, date=d, i=(k + first_row) // 7, j=(k + first_row) % 7,
-                      c=counts.get(d.isoformat(), 0), future=d > today))
-peak = max(busiest, 1)
+for k in range(365):
+    d = start + dt.timedelta(k)
+    cells.append(dict(k=k, date=d, i=(k + first_row) // 7, j=(k + first_row) % 7, c=counts.get(d.isoformat(), 0)))
+sky_busiest = max(cells, key=lambda x: (x["c"], x["k"]))
+peak = max(sky_busiest["c"], 1)
 
 
 def mix(a, b, f):
@@ -143,8 +145,8 @@ def render_skyline(t):
     for x in sorted(cells, key=lambda x: (-x["i"], x["j"])):
         i, j = x["i"] + pad, x["j"] + pad
         tile = [floor_pt(i, j), floor_pt(i + GAP, j), floor_pt(i + GAP, j + GAP), floor_pt(i, j + GAP)]
-        if x["future"] or x["c"] == 0:
-            shapes.append((x, tile, None, t["future"] if x["future"] else t["empty"]))
+        if x["c"] == 0:
+            shapes.append((x, tile, None, t["empty"]))
             continue
         h = bar_height(x["c"])
         A, B, C, D = tile
@@ -168,26 +170,30 @@ def render_skyline(t):
          "@keyframes lbl{0%{opacity:0}3%{opacity:1}84%{opacity:1}88%,100%{opacity:0}}",
          "@media (prefers-reduced-motion: reduce){.b,.lbl{animation:none}}",
          "</style>",
-         f'<text x="40" y="24" font-size="11" fill="{t["muted"]}">{year}, day by day</text>']
+         f'<text x="40" y="24" font-size="11" fill="{t["muted"]}">Past 12 months, day by day</text>']
     for x, tile, faces, fills in shapes:
         if faces is None:
             o.append(f'<polygon points="{poly(tile)}" fill="{fills}"/>')
             continue
         o.append(f'<polygon points="{poly(tile)}" fill="{t["empty"]}"/>')
-        o.append(f'<g class="b" style="animation-delay:{BUILD * x["k"] / elapsed:.2f}s">'
+        o.append(f'<g class="b" style="animation-delay:{BUILD * x["k"] / len(cells):.2f}s">'
                  + "".join(f'<polygon points="{poly(f)}" fill="{c}"/>' for f, c in zip(faces, fills)) + "</g>")
     ul, vl = (U[0] ** 2 + U[1] ** 2) ** 0.5, (V[0] ** 2 + V[1] ** 2) ** 0.5
-    for m in range(1, 13):  # month names lie on the floor along the front edge
-        px, py = floor_pt(((dt.date(year, m, 1) - jan1).days + first_row) // 7 + 0.2, 7.35)
+    for x in cells:  # month names lie on the floor along the front edge; January carries the year
+        d = x["date"]
+        if d.day != 1:
+            continue
+        px, py = floor_pt(x["i"] + 0.2, 7.35)
+        name = calendar.month_abbr[d.month] + (f" {d.year}" if d.month == 1 else "")
         o.append(f'<text transform="matrix({U[0]/ul:.3f},{U[1]/ul:.3f},{V[0]/vl:.3f},{V[1]/vl:.3f},{px + ox:.1f},{py + oy:.1f})" '
-                 f'font-size="11" fill="{t["muted"]}" dominant-baseline="hanging">{calendar.month_abbr[m]}</text>')
-    if busiest > 0:
-        b = next(x for x in cells if x["date"].isoformat() == busiest_date)
+                 f'font-size="11" fill="{t["muted"]}" dominant-baseline="hanging">{name}</text>')
+    b = sky_busiest
+    if b["c"] > 0:
         cx, cy = floor_pt(b["i"] + 0.5, b["j"] + 0.5, bar_height(b["c"]))
         cx, cy = cx + ox, cy + oy
         o.append(f'<g class="lbl"><line x1="{cx:.1f}" y1="{cy - 4:.1f}" x2="{cx:.1f}" y2="{cy - 22:.1f}" stroke="{t["muted"]}" stroke-width="1"/>'
                  f'<text x="{cx:.1f}" y="{cy - 27:.1f}" text-anchor="middle" font-size="12" fill="{t["title"]}">'
-                 f'<tspan font-weight="700">{fmt(busiest)}</tspan><tspan fill="{t["muted"]}"> on {short_date(busiest_date)}</tspan></text></g>')
+                 f'<tspan font-weight="700">{fmt(b["c"])}</tspan><tspan fill="{t["muted"]}"> on {short_date(b["date"].isoformat())}</tspan></text></g>')
     o.append("</svg>")
     return "\n".join(o)
 

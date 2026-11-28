@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joxoleon/joxoleon/output/skyline-dark.svg" />
-  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/skyline-light.svg" width="100%" alt="Every day of this year as a 3D bar, rising in date order" />
+  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/skyline-light.svg" width="100%" alt="Every day of the past 12 months as a 3D bar, rising in date order" />
 </picture>
 
 <br />
