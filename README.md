@@ -29,7 +29,8 @@
 
 ### Activity
 
-<sub>Most of my work lives in private repositories; these count it.</sub>
+<sub>Most of my work lives in private repositories; the numbers below include it.<br />
+<i>I'm building adversarial trading systems. What do you expect?</i></sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joxoleon/joxoleon/output/activity-dark.svg" />
