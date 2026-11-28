@@ -38,18 +38,50 @@
 
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joxoleon/joxoleon/output/github-snake-dark.svg" />
-  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/github-snake.svg" alt="Contribution graph being eaten by a snake" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/joxoleon/joxoleon/output/skyline-dark.svg" />
+  <img src="https://raw.githubusercontent.com/joxoleon/joxoleon/output/skyline-light.svg" width="100%" alt="Every day of this year as a 3D bar, rising in date order" />
 </picture>
 
 <br />
 
 ### Stack
 
-<img src="https://skillicons.dev/icons?i=rust,py,swift,kotlin,cpp,c,ts,bash" alt="Rust, Python, Swift, Kotlin, C++, C, TypeScript, Bash" /><br />
-<img src="https://skillicons.dev/icons?i=apple,androidstudio,postgres,fastapi,docker,linux,ansible,nginx,githubactions,jenkins,grafana,prometheus" alt="iOS, Android, PostgreSQL, FastAPI, Docker, Linux, Ansible, nginx, GitHub Actions, Jenkins, Grafana, Prometheus" />
-
-<sub>Also: Solana · Filecoin · LightGBM · gRPC · MQTT · Cloudflare · SwiftUI · Fastlane</sub>
+<p>
+  <img src="assets/stack/rust.svg" width="44" alt="Rust" title="Rust" />
+  <img src="assets/stack/python.svg" width="44" alt="Python" title="Python" />
+  <img src="assets/stack/swift.svg" width="44" alt="Swift" title="Swift" />
+  <img src="assets/stack/kotlin.svg" width="44" alt="Kotlin" title="Kotlin" />
+  <img src="assets/stack/cpp.svg" width="44" alt="C++" title="C++" />
+  <img src="assets/stack/c.svg" width="44" alt="C" title="C" />
+  <img src="assets/stack/csharp.svg" width="44" alt="C#" title="C#" />
+  <img src="assets/stack/java.svg" width="44" alt="Java" title="Java" />
+  <img src="assets/stack/typescript.svg" width="44" alt="TypeScript" title="TypeScript" />
+  <img src="assets/stack/bash.svg" width="44" alt="Bash" title="Bash" />
+</p>
+<p>
+  <img src="assets/stack/solana.svg" width="44" alt="Solana" title="Solana" />
+  <img src="assets/stack/filecoin.svg" width="44" alt="Filecoin" title="Filecoin" />
+  <img src="assets/stack/fastapi.svg" width="44" alt="FastAPI" title="FastAPI" />
+  <img src="assets/stack/postgresql.svg" width="44" alt="PostgreSQL" title="PostgreSQL" />
+  <img src="assets/stack/ios.svg" width="44" alt="iOS" title="iOS" />
+  <img src="assets/stack/android.svg" width="44" alt="Android" title="Android" />
+  <img src="assets/stack/app-store.svg" width="44" alt="App Store" title="App Store" />
+  <img src="assets/stack/fastlane.svg" width="44" alt="Fastlane" title="Fastlane" />
+  <img src="assets/stack/firebase.svg" width="44" alt="Firebase Crashlytics" title="Firebase Crashlytics" />
+</p>
+<p>
+  <img src="assets/stack/linux.svg" width="44" alt="Linux" title="Linux" />
+  <img src="assets/stack/docker.svg" width="44" alt="Docker" title="Docker" />
+  <img src="assets/stack/ansible.svg" width="44" alt="Ansible" title="Ansible" />
+  <img src="assets/stack/nginx.svg" width="44" alt="nginx" title="nginx" />
+  <img src="assets/stack/cloudflare.svg" width="44" alt="Cloudflare" title="Cloudflare" />
+  <img src="assets/stack/hetzner.svg" width="44" alt="Hetzner Cloud" title="Hetzner Cloud" />
+  <img src="assets/stack/github-actions.svg" width="44" alt="GitHub Actions" title="GitHub Actions" />
+  <img src="assets/stack/gitlab.svg" width="44" alt="GitLab CI" title="GitLab CI" />
+  <img src="assets/stack/jenkins.svg" width="44" alt="Jenkins" title="Jenkins" />
+  <img src="assets/stack/grafana.svg" width="44" alt="Grafana" title="Grafana" />
+  <img src="assets/stack/prometheus.svg" width="44" alt="Prometheus" title="Prometheus" />
+</p>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&height=110&section=footer&color=0:0b1d3a,55:1f6feb,100:7f52ff" width="100%" alt="" />
 

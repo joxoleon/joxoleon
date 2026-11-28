@@ -1,0 +1,1 @@
+Icon credits: most tiles come from [skill-icons](https://github.com/tandpfun/skill-icons) (MIT, (c) 2021 tandpfun). Solana, Hetzner, Fastlane and App Store use paths from [Simple Icons](https://simpleicons.org) (CC0); Filecoin uses the glyph from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0). Logos are trademarks of their owners.
